@@ -513,6 +513,187 @@
             object-fit: cover;
             display: block;
         }
+
+        .picture-picker {
+            display: flex; flex-direction: column; gap: 8px;
+            width: 100%; height: 100%; min-height: 0;
+            overflow-x: hidden; overflow-y: auto;
+            padding: 4px; -webkit-overflow-scrolling: touch;
+        }
+        .picture-picker .theme-grid {
+            flex: 1 0 auto; height: auto;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .photo-panel {
+            flex-shrink: 0; background: rgba(255,255,255,.72);
+            border: 3px solid #fff; border-radius: 20px;
+            padding: 8px; margin-bottom: 3px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .photo-btn {
+            min-height: 44px; padding: 8px 6px; border-radius: 999px;
+            font-size: clamp(.85rem, 2.2vw, 1.05rem);
+            color: #4A375A; cursor: pointer;
+        }
+        #camera-photo-btn { background: linear-gradient(180deg,#FFF1F7,#FBCFE8); }
+        #gallery-photo-btn { background: linear-gradient(180deg,#F0F9FF,#BAE6FD); }
+        .photo-message { margin: 0; text-align: center; font-size: .8rem; font-weight: 600; color: #6B21A8; }
+        .photo-message[hidden], .saved-photos[hidden] { display: none; }
+        .saved-photos { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .saved-photos-title { flex-shrink: 0; font-size: .8rem; font-weight: 700; color: #6B21A8; }
+        .saved-photos-list { display: flex; gap: 10px; overflow-x: auto; padding: 4px; }
+        .saved-photo-item { position: relative; flex: 0 0 auto; }
+        .saved-photo {
+            display: block; width: 46px; height: 46px; padding: 0;
+            border: 3px solid #fff; border-radius: 12px; overflow: hidden;
+            background: #fff; cursor: pointer; box-shadow: 0 2px 6px rgba(74,55,90,.15);
+        }
+        .saved-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .saved-photo.selected { border-color: #EC4899; box-shadow: 0 0 0 2px #FFE066; }
+        .saved-photo-remove {
+            position: absolute; top: -3px; right: -3px; width: 18px; height: 18px;
+            padding: 0; border: 1px solid #fff; border-radius: 50%;
+            background: #6B21A8; color: #fff; font: 700 12px/14px system-ui,sans-serif; cursor: pointer;
+        }
+        @media (min-width: 720px) {
+            .picture-picker .theme-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+        }
+        @media (orientation: landscape) and (max-height: 620px) {
+            .picture-picker .theme-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+            .picture-picker .theme-card { padding: 4px 2px; gap: 2px; }
+            .picture-picker .theme-thumb { width: 54px; height: 54px; }
+            .picture-picker .theme-name { font-size: .72rem; }
+            .photo-panel { padding: 5px; gap: 4px; }
+            .photo-btn { min-height: 36px; padding: 5px 8px; }
+            .saved-photo { width: 36px; height: 36px; }
+            .setup-body { height: 100%; }
+            .setup-controls { align-self: stretch; max-height: 100%; overflow-y: auto; }
+        }
+        @media (max-height: 700px) and (orientation: portrait) {
+            #setup-screen { overflow-y: auto; }
+            #setup-screen .setup-body { flex: 0 0 auto; min-height: 580px; }
+        }
+
+        #character-layer {
+            position: fixed; inset: 0; overflow: hidden;
+            pointer-events: none !important; z-index: 10001;
+        }
+        #character-layer *, #character-layer *::before, #character-layer *::after {
+            pointer-events: none !important;
+        }
+        .reaction {
+            position: absolute; display: flex; flex-direction: column;
+            align-items: center; width: clamp(86px, 25vw, 126px);
+            animation: reactionPop 1.45s ease both;
+        }
+        .reaction svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 3px rgba(74,55,90,.18)); }
+        .reaction-left { left: max(8px, env(safe-area-inset-left)); --enter-x: -35px; }
+        .reaction-right { right: max(8px, env(safe-area-inset-right)); --enter-x: 35px; }
+        .reaction-top { top: calc(max(10px, env(safe-area-inset-top)) + 54px); }
+        .reaction-middle { top: 40%; }
+        .reaction-bottom { bottom: max(14px, env(safe-area-inset-bottom)); }
+        .reaction-text {
+            margin-top: -3px; padding: 3px 9px; border: 2px solid #fff;
+            border-radius: 999px; background: rgba(255,255,255,.94);
+            color: #6B21A8; font-size: .82rem; font-weight: 700;
+            white-space: nowrap; box-shadow: 0 3px 8px rgba(74,55,90,.12);
+        }
+        .reaction-body { transform-box: fill-box; transform-origin: center bottom; animation: reactionWiggle .48s ease-in-out 3; }
+        .reaction.wrong .reaction-body { animation-duration: .26s; animation-iteration-count: 5; }
+        .reaction-eye { transform-box: fill-box; transform-origin: center; }
+        .reaction-wink { animation: reactionWink 1.45s ease both; }
+        .reaction-blink { animation: reactionBlink 1.45s ease both; }
+        .reaction-closed { opacity: 0; animation: closedWink 1.45s ease both; }
+        .reaction-hand { transform-box: fill-box; transform-origin: center bottom; animation: handWave .48s ease-in-out alternate 3; }
+        .celebration { position: absolute; inset: 0; animation: celebrationFade 2.8s ease both; }
+        .celebration .dancer {
+            position: absolute; display: flex; width: clamp(100px, 28vw, 180px);
+        }
+        .celebration .dancer svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 5px 4px rgba(74,55,90,.2)); }
+        .celebration .dancer-1 { left: 3%; top: max(28px,calc(env(safe-area-inset-top) + 20px)); }
+        .celebration .dancer-2 { right: 3%; top: max(28px,calc(env(safe-area-inset-top) + 20px)); }
+        .celebration .dancer-3 { left: 50%; bottom: max(12px,env(safe-area-inset-bottom)); transform: translateX(-50%); }
+        .celebration .reaction-body { animation: dance .55s ease-in-out infinite alternate; }
+        .celebration .dancer-2 .reaction-body { animation-delay: -.25s; }
+        .celebration .dancer-3 .reaction-body { animation-delay: -.12s; }
+        .party-confetti {
+            position: absolute; top: -30px; width: 9px; height: 14px;
+            border-radius: 2px; animation: partyFall 2.5s linear both;
+        }
+        @keyframes reactionPop {
+            0% { opacity: 0; transform: translateX(var(--enter-x,0)) scale(.2); }
+            14% { opacity: 1; transform: translateX(0) scale(1.1); }
+            23%, 76% { opacity: 1; transform: translateX(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-8px) scale(.85); }
+        }
+        @keyframes reactionWiggle {
+            0%,100% { transform: rotate(0) translateY(0); }
+            25% { transform: rotate(-7deg) translateY(-4px); }
+            75% { transform: rotate(7deg) translateY(-2px); }
+        }
+        @keyframes reactionWink {
+            0%,25%,70%,100% { transform: scaleY(1); opacity: 1; }
+            35%,60% { transform: scaleY(.1); opacity: 0; }
+        }
+        @keyframes closedWink {
+            0%,25%,70%,100% { opacity: 0; }
+            35%,60% { opacity: 1; }
+        }
+        @keyframes reactionBlink {
+            0%,42%,54%,100% { transform: scaleY(1); }
+            48% { transform: scaleY(.1); }
+        }
+        @keyframes handWave {
+            from { transform: rotate(-12deg); }
+            to { transform: rotate(12deg) translateY(-3px); }
+        }
+        @keyframes dance {
+            0% { transform: translateY(0) rotate(-10deg); }
+            50% { transform: translateY(-14px) rotate(0) scale(1.06); }
+            100% { transform: translateY(-3px) rotate(10deg); }
+        }
+        @keyframes celebrationFade {
+            0%,80% { opacity: 1; } 100% { opacity: 0; }
+        }
+        @keyframes partyFall {
+            0% { opacity: 1; transform: translate3d(0,0,0) rotate(0); }
+            85% { opacity: 1; }
+            100% { opacity: 0; transform: translate3d(var(--drift),110vh,0) rotate(620deg); }
+        }
+        @media (max-height: 620px) and (orientation: landscape) {
+            .reaction { width: 88px; }
+            .celebration .dancer { width: 120px; }
+            .celebration .dancer-1 { top: auto; bottom: 25%; }
+            .celebration .dancer-2 { top: auto; bottom: 25%; }
+            .celebration .dancer-3 { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .reaction, .celebration, .reaction *, .celebration * {
+                animation: none !important;
+            }
+            .party-confetti { display: none; }
+            .reaction.correct .reaction-wink { opacity: 0; }
+            .reaction.correct .reaction-closed { opacity: 1; }
+        }
+
+
+        @media (max-height: 700px) and (orientation: portrait) {
+            #setup-screen { gap: 6px; }
+            #setup-screen .setup-body { flex: 1 1 0; min-height: 0; gap: 6px; }
+            .picture-picker { min-height: 0; gap: 5px; }
+            .picture-picker .theme-card { padding: 4px; gap: 2px; }
+            .picture-picker .theme-thumb { width: 54px; height: 54px; border-radius: 12px; }
+            .photo-panel { padding: 5px; gap: 3px; }
+            .photo-btn { min-height: 38px; padding: 5px; }
+            .saved-photo { width: 34px; height: 34px; }
+            .setup-controls { padding: 7px 10px; gap: 5px; }
+            .diff-row { gap: 5px; }
+            .diff-pill { padding: 5px 6px; }
+            .start-btn { padding: 8px 20px; }
+            .pwa-tip { min-height: 0; }
+        }
+
     </style>
 </head>
 <body>
@@ -522,6 +703,7 @@
     <div class="bg-bubble" style="width:120px;height:120px;background:#DDD6FE;top:48%;left:8%;animation-delay:-6s;"></div>
 
     <canvas id="confetti-canvas"></canvas>
+    <div id="character-layer" aria-hidden="true"></div>
 
     <!-- 1. BAŞLANGIÇ / SEÇİM EKRANI -->
     <section id="setup-screen" class="screen active">
@@ -531,7 +713,22 @@
         </header>
 
         <div class="setup-body">
-            <div id="theme-grid" class="theme-grid"></div>
+            <div class="picture-picker">
+                <div id="theme-grid" class="theme-grid"></div>
+                <div class="photo-panel">
+                    <div class="photo-actions">
+                        <button id="camera-photo-btn" type="button" class="kid-btn photo-btn">📷 Fotoğraf Çek</button>
+                        <button id="gallery-photo-btn" type="button" class="kid-btn photo-btn">🖼️ Galeriden Seç</button>
+                    </div>
+                    <input id="camera-image-input" type="file" accept="image/*" capture="environment" style="display:none;">
+                    <input id="custom-image-input" type="file" accept="image/*" style="display:none;">
+                    <p id="photo-message" class="photo-message" role="status" aria-live="polite" hidden></p>
+                    <div id="saved-photos" class="saved-photos" hidden>
+                        <span class="saved-photos-title">Fotoğraflarım</span>
+                        <div id="saved-photos-list" class="saved-photos-list"></div>
+                    </div>
+                </div>
+            </div>
 
             <div class="setup-controls">
                 <div style="font-size:0.95rem;font-weight:700;color:#6B21A8;">Kaç parça olsun?</div>
@@ -543,7 +740,6 @@
                     <button class="diff-pill" data-grid="6x4">24 Parça</button>
                     <button class="diff-pill" data-grid="8x4">32 Parça</button>
                 </div>
-                <input id="custom-image-input" type="file" accept="image/*" style="display:none;">
                 <button id="start-game-btn" class="kid-btn start-btn">▶ Oyuna Başla</button>
                 <button id="install-pwa-btn" class="kid-btn install-btn">📲 Uygulamayı Yükle</button>
                 <div id="pwa-tip" class="pwa-tip"></div>
@@ -1388,6 +1584,7 @@
                 `;
                 card.addEventListener('click', () => {
                     playPopSound();
+                    cancelPhotoLoading();
                     useCustomImage = false;
                     currentThemeIndex = idx;
                     renderSetupThemes();
@@ -1395,24 +1592,7 @@
                 themeGridEl.appendChild(card);
             });
 
-            // Kendi Resmini Yükle Kartı
-            const uploadCard = document.createElement('button');
-            uploadCard.type = 'button';
-            uploadCard.className = `upload-card ${useCustomImage ? 'selected' : ''}`;
-            uploadCard.innerHTML = customImageDataUrl
-                ? `
-                    <img class="theme-thumb" src="${customImageDataUrl}" alt="Kendi Resmin">
-                    <span class="theme-name">📷 Kendi Resmin</span>
-                  `
-                : `
-                    <div style="font-size:2.1rem;line-height:1;">📷</div>
-                    <span class="theme-name">Resim Yükle</span>
-                  `;
-            uploadCard.addEventListener('click', () => {
-                playPopSound();
-                document.getElementById('custom-image-input').click();
-            });
-            themeGridEl.appendChild(uploadCard);
+            if (typeof renderSavedPhotos === 'function') renderSavedPhotos();
         }
 
         // Komşu kenarları tutarlı olacak şekilde jigsaw kenarlarını üret
@@ -1650,6 +1830,11 @@
         }
 
         function startGame() {
+            if (setupScreen.classList.contains('active') && photoLoading) {
+                showPhotoMessage('Fotoğraf hazırlanıyor, bir an bekle… ✨');
+                return;
+            }
+            clearCharacterReactions();
             playPopSound();
             placedPieces.clear();
             selectedPieceIndex = null;
@@ -1762,6 +1947,7 @@
                 state.el.remove();
             } else {
                 playWrongSound();
+                if (!cancelled) showCharacterReaction('wrong');
                 const boardSize = boardWrapEl.getBoundingClientRect().width;
                 renderTrayPieces(boardSize);
             }
@@ -1794,11 +1980,9 @@
                 drawBoard(boardSize);
 
                 if (placedPieces.size === cols * rows) {
-                    setTimeout(() => {
-                        playWinMelody();
-                        launchConfetti();
-                        winModalEl.classList.add('active');
-                    }, 300);
+                    completePuzzleCelebration();
+                } else {
+                    showCharacterReaction('correct');
                 }
                 return true;
             }
@@ -1820,14 +2004,13 @@
                 playSnapSound();
                 layoutGameStage();
                 if (placedPieces.size === cols * rows) {
-                    setTimeout(() => {
-                        playWinMelody();
-                        launchConfetti();
-                        winModalEl.classList.add('active');
-                    }, 300);
+                    completePuzzleCelebration();
+                } else {
+                    showCharacterReaction('correct');
                 }
             } else {
                 playWrongSound();
+                showCharacterReaction('wrong');
             }
         });
 
@@ -1907,24 +2090,230 @@
             });
         });
 
-        // Özel Resim Yükleme
-        document.getElementById('custom-image-input').addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                const uploadedImg = new Image();
-                uploadedImg.onload = () => {
-                    customImageDataUrl = drawCoverImageToArtCanvas(uploadedImg);
-                    useCustomImage = true;
-                    playSnapSound();
-                    renderSetupThemes();
-                };
-                uploadedImg.src = reader.result;
-            };
-            reader.readAsDataURL(file);
-            e.target.value = '';
+        // Kamera ve galeriden fotoğraf seçimi
+        const MAX_SAVED_PHOTOS = 4;
+        let savedPhotos = [];
+        let photoRequest = 0;
+        let photoLoading = false;
+        let photoStorageChanged = false;
+        let photoSaveQueue = Promise.resolve();
+
+        function showPhotoMessage(message) {
+            const el = document.getElementById('photo-message');
+            el.textContent = message;
+            el.hidden = !message;
+        }
+
+        function cancelPhotoLoading() {
+            photoRequest++;
+            photoLoading = false;
+            showPhotoMessage('');
+        }
+
+        const photoDbPromise = new Promise((resolve, reject) => {
+            try {
+                const request = indexedDB.open('renkli-yapboz-photos', 1);
+                request.onupgradeneeded = () => request.result.createObjectStore('photos');
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+                request.onblocked = () => reject(new Error('Photo storage blocked'));
+            } catch (e) {
+                reject(e);
+            }
         });
+
+        async function photoStorage(mode, value) {
+            const db = await photoDbPromise;
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('photos', mode);
+                const store = tx.objectStore('photos');
+                const request = mode === 'readonly' ? store.get('recent') : store.put(value, 'recent');
+                tx.oncomplete = () => resolve(request.result);
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error || new Error('Photo storage aborted'));
+            });
+        }
+
+        const initialPhotosReady = photoStorage('readonly').then(stored => {
+            if (!Array.isArray(stored)) return;
+            const valid = stored.filter(photo => photo &&
+                typeof photo.id === 'string' &&
+                typeof photo.dataUrl === 'string' && photo.dataUrl.startsWith('data:image/jpeg;base64,') &&
+                typeof photo.thumb === 'string' && photo.thumb.startsWith('data:image/jpeg;base64,'));
+            savedPhotos = (photoStorageChanged ? [...savedPhotos, ...valid] : valid).slice(0, MAX_SAVED_PHOTOS);
+            renderSavedPhotos();
+        }).catch(() => {});
+
+        function persistPhotos() {
+            photoStorageChanged = true;
+            photoSaveQueue = photoSaveQueue.then(async () => {
+                await initialPhotosReady;
+                try {
+                    await photoStorage('readwrite', savedPhotos.slice(0, MAX_SAVED_PHOTOS));
+                } catch (e) {
+                    showPhotoMessage('Fotoğraflar bu cihazda saklanamadı, ancak şimdi oynayabilirsin.');
+                }
+            });
+        }
+
+        function renderSavedPhotos() {
+            const container = document.getElementById('saved-photos');
+            const list = document.getElementById('saved-photos-list');
+            list.innerHTML = '';
+            container.hidden = savedPhotos.length === 0;
+            savedPhotos.forEach((photo, index) => {
+                const item = document.createElement('div');
+                item.className = 'saved-photo-item';
+                const button = document.createElement('button');
+                button.type = 'button';
+                const selected = useCustomImage && customImageDataUrl === photo.dataUrl;
+                button.className = 'saved-photo' + (selected ? ' selected' : '');
+                button.setAttribute('aria-label', 'Fotoğrafım ' + (index + 1));
+                button.setAttribute('aria-pressed', String(selected));
+                const img = document.createElement('img');
+                img.src = photo.thumb;
+                img.alt = '';
+                button.appendChild(img);
+                button.addEventListener('click', () => {
+                    cancelPhotoLoading();
+                    playPopSound();
+                    customImageDataUrl = photo.dataUrl;
+                    useCustomImage = true;
+                    renderSetupThemes();
+                });
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'saved-photo-remove';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', 'Fotoğrafım ' + (index + 1) + ' sil');
+                remove.addEventListener('click', () => {
+                    savedPhotos = savedPhotos.filter(entry => entry.id !== photo.id);
+                    if (customImageDataUrl === photo.dataUrl) {
+                        customImageDataUrl = '';
+                        useCustomImage = false;
+                    }
+                    renderSetupThemes();
+                    persistPhotos();
+                });
+                item.append(button, remove);
+                list.appendChild(item);
+            });
+        }
+
+        function decodePhotoWithImage(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.style.imageOrientation = 'from-image';
+                img.onload = () => resolve({
+                    source: img, width: img.naturalWidth, height: img.naturalHeight,
+                    close: () => URL.revokeObjectURL(url)
+                });
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Image could not be decoded'));
+                };
+                img.src = url;
+            });
+        }
+
+        async function decodePhoto(file) {
+            if (typeof window.createImageBitmap === 'function') {
+                try {
+                    const bitmap = await window.createImageBitmap(file, { imageOrientation: 'from-image' });
+                    return {
+                        source: bitmap, width: bitmap.width, height: bitmap.height,
+                        close: () => bitmap.close()
+                    };
+                } catch (e) {
+                    // Fall back to an image element for browsers or formats without bitmap support.
+                }
+            }
+            return decodePhotoWithImage(file);
+        }
+
+        async function handlePhotoSelection(e) {
+            const input = e.target;
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            const request = ++photoRequest;
+            photoLoading = true;
+            showPhotoMessage('Fotoğraf hazırlanıyor… ✨');
+            let decoded = null;
+            try {
+                if (file.type && !file.type.startsWith('image/')) throw new Error('Not an image');
+                decoded = await decodePhoto(file);
+                await initialPhotosReady;
+                if (request !== photoRequest) return;
+                const { source, width, height } = decoded;
+                if (!width || !height) throw new Error('Empty image');
+
+                // The puzzle board and built-in pictures are square.
+                const ratio = artCanvas.width / artCanvas.height;
+                let sw = width, sh = height;
+                if (width / height > ratio) sw = height * ratio;
+                else sh = width / ratio;
+                const sx = (width - sw) / 2;
+                const sy = (height - sh) / 2;
+                const maxSide = Math.max(1, Math.min(1200, Math.floor(Math.max(sw, sh))));
+                const canvas = document.createElement('canvas');
+                canvas.width = ratio >= 1 ? maxSide : Math.max(1, Math.round(maxSide * ratio));
+                canvas.height = ratio >= 1 ? Math.max(1, Math.round(maxSide / ratio)) : maxSide;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) throw new Error('Canvas unavailable');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+                let quality = 0.88;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                while (dataUrl.length > 1200000 && quality > 0.45) {
+                    quality -= 0.1;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+
+                const thumbCanvas = document.createElement('canvas');
+                thumbCanvas.width = 120;
+                thumbCanvas.height = 120;
+                thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, 120, 120);
+
+                customImageDataUrl = dataUrl;
+                useCustomImage = true;
+                savedPhotos.unshift({
+                    id: Date.now() + '-' + Math.random().toString(36).slice(2),
+                    dataUrl,
+                    thumb: thumbCanvas.toDataURL('image/jpeg', 0.8)
+                });
+                savedPhotos = savedPhotos.slice(0, MAX_SAVED_PHOTOS);
+                photoLoading = false;
+                showPhotoMessage('');
+                playSnapSound();
+                renderSetupThemes();
+                persistPhotos();
+            } catch (err) {
+                if (request === photoRequest) {
+                    showPhotoMessage('Bu fotoğraf açılamadı. Lütfen başka bir fotoğraf seç veya yeniden çek.');
+                }
+            } finally {
+                if (decoded) decoded.close();
+                if (request === photoRequest) photoLoading = false;
+            }
+        }
+
+        document.getElementById('camera-photo-btn').addEventListener('click', () => {
+            playPopSound();
+            document.getElementById('camera-image-input').click();
+        });
+        document.getElementById('gallery-photo-btn').addEventListener('click', () => {
+            playPopSound();
+            document.getElementById('custom-image-input').click();
+        });
+        document.getElementById('camera-image-input').addEventListener('change', handlePhotoSelection);
+        document.getElementById('custom-image-input').addEventListener('change', handlePhotoSelection);
 
         document.getElementById('start-game-btn').addEventListener('click', startGame);
 
@@ -1977,11 +2366,179 @@
         window.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 120));
 
         /* =========================================================
+           EĞLENCELİ TEPKİ KARAKTERLERİ
+        ========================================================= */
+        const characterLayer = document.getElementById('character-layer');
+        document.body.appendChild(characterLayer);
+        let lastReactionAt = 0;
+        let lastCharacter = -1;
+        let lastReactionPosition = -1;
+        let celebrationPending = false;
+
+        function clearCharacterReactions() {
+            characterLayer.innerHTML = '';
+            lastReactionAt = 0;
+            celebrationPending = false;
+        }
+
+        function chooseCharacter() {
+            const choices = [0, 1, 2].filter(n => n !== lastCharacter);
+            const chosen = choices[Math.floor(Math.random() * choices.length)];
+            lastCharacter = chosen;
+            return chosen;
+        }
+
+        function characterSvg(variant, mood) {
+            const variants = [
+                {
+                    color: '#FFD166',
+                    back: '<path d="M34 45 L32 12 L59 29 Z M84 29 L108 12 L106 48 Z" fill="#FFD166" stroke="#4A375A" stroke-width="3.5" stroke-linejoin="round"/><path d="M39 35 L39 23 L51 32 Z M91 32 L102 23 L100 38 Z" fill="#F9A8D4"/>',
+                    body: '<rect x="29" y="28" width="81" height="88" rx="39" fill="#FFD166" stroke="#4A375A" stroke-width="3.5"/>'
+                },
+                {
+                    color: '#E9D5FF',
+                    back: '<ellipse cx="49" cy="27" rx="13" ry="25" transform="rotate(-12 49 27)" fill="#E9D5FF" stroke="#4A375A" stroke-width="3.5"/><ellipse cx="89" cy="27" rx="13" ry="25" transform="rotate(12 89 27)" fill="#E9D5FF" stroke="#4A375A" stroke-width="3.5"/><ellipse cx="49" cy="27" rx="6" ry="16" transform="rotate(-12 49 27)" fill="#F9A8D4"/><ellipse cx="89" cy="27" rx="6" ry="16" transform="rotate(12 89 27)" fill="#F9A8D4"/>',
+                    body: '<ellipse cx="69" cy="79" rx="41" ry="38" fill="#E9D5FF" stroke="#4A375A" stroke-width="3.5"/>'
+                },
+                {
+                    color: '#7DD3FC',
+                    back: '',
+                    body: '<path d="M29 42 Q29 34 38 34 H56 C47 12 83 10 77 34 H101 Q110 34 110 43 V58 C132 51 133 85 110 80 V106 Q110 116 100 116 H38 Q29 116 29 106 V87 C39 88 43 80 42 73 C41 65 36 62 29 63 Z" fill="#7DD3FC" stroke="#4A375A" stroke-width="3.5" stroke-linejoin="round"/>'
+                }
+            ];
+            const v = variants[variant];
+            const wrong = mood === 'wrong';
+            const win = mood === 'win';
+            let face;
+            if (wrong || win) {
+                face = '<path d="M46 65 Q53 55 60 65 M78 65 Q85 55 92 65" fill="none" stroke="#4A375A" stroke-width="4" stroke-linecap="round"/>' +
+                    '<path d="M54 79 Q70 84 87 78 Q84 101 70 101 Q56 100 54 79 Z" fill="#4A375A"/>' +
+                    '<path d="M61 94 Q70 87 80 94 Q76 101 70 101 Q64 100 61 94 Z" fill="#FB7185"/>' +
+                    (variant === 1 ? '<path d="M66 81 H74 V89 H66 Z" fill="#fff"/>' : '');
+            } else {
+                face = '<ellipse class="reaction-eye reaction-blink" cx="53" cy="64" rx="5" ry="7" fill="#4A375A"/>' +
+                    '<g class="reaction-eye reaction-wink"><ellipse cx="85" cy="64" rx="5" ry="7" fill="#4A375A"/><circle cx="83.5" cy="61.5" r="1.8" fill="#fff"/></g>' +
+                    '<path class="reaction-closed" d="M77 65 Q85 56 93 65" fill="none" stroke="#4A375A" stroke-width="4" stroke-linecap="round"/>' +
+                    '<circle cx="51.5" cy="61.5" r="1.8" fill="#fff"/>' +
+                    '<path d="M55 82 Q70 99 86 81" fill="#fff" stroke="#4A375A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+            }
+
+            let gesture;
+            if (win) {
+                gesture = '<path class="reaction-hand" d="M31 86 L13 58 Q10 48 18 47 Q23 47 29 57 L41 76 Z M108 77 L122 52 Q128 44 134 50 Q137 55 130 65 L113 91 Z" fill="' + v.color + '" stroke="#4A375A" stroke-width="3.5" stroke-linejoin="round"/>';
+            } else if (wrong) {
+                gesture = '<path d="M30 92 Q39 108 49 94" fill="none" stroke="#4A375A" stroke-width="4" stroke-linecap="round"/>' +
+                    '<ellipse class="reaction-hand" cx="103" cy="89" rx="13" ry="10" transform="rotate(-30 103 89)" fill="' + v.color + '" stroke="#4A375A" stroke-width="3.5"/>' +
+                    '<path d="M116 55 L128 49 M119 67 L134 67 M18 55 L7 49 M16 68 L3 69" stroke="#A855F7" stroke-width="3" stroke-linecap="round"/>';
+            } else if (variant === 1) {
+                gesture = '<g class="reaction-hand"><path d="M108 76 C108 63 119 56 128 63 C140 72 137 97 124 102 C111 107 101 94 108 76 Z" fill="' + v.color + '" stroke="#4A375A" stroke-width="3.5"/><ellipse cx="121" cy="78" rx="6" ry="7" fill="#fff" stroke="#4A375A" stroke-width="3"/><path d="M115 93 Q125 97 133 90 M114 86 Q124 90 135 83" fill="none" stroke="#4A375A" stroke-width="2.5"/></g>';
+            } else {
+                gesture = '<g class="reaction-hand"><path d="M109 101 V82 Q109 77 114 73 L119 56 Q121 49 126 53 Q130 57 126 71 H135 Q141 72 139 79 Q142 85 137 89 Q139 96 133 101 Z" fill="' + v.color + '" stroke="#4A375A" stroke-width="3.5" stroke-linejoin="round"/><path d="M128 80 H138 M127 87 H137 M126 94 H135" stroke="#4A375A" stroke-width="2.5" stroke-linecap="round"/></g>';
+            }
+
+            return '<svg viewBox="0 0 144 128" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><g class="reaction-body">' +
+                '<ellipse cx="51" cy="116" rx="13" ry="7" fill="' + v.color + '" stroke="#4A375A" stroke-width="3.5"/>' +
+                '<ellipse cx="88" cy="116" rx="13" ry="7" fill="' + v.color + '" stroke="#4A375A" stroke-width="3.5"/>' +
+                v.back + v.body + face +
+                '<ellipse cx="43" cy="77" rx="7" ry="4" fill="#FB7185" opacity=".5"/><ellipse cx="96" cy="77" rx="7" ry="4" fill="#FB7185" opacity=".5"/>' +
+                gesture + '</g></svg>';
+        }
+
+        function reducedCharacterMotion() {
+            return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        function showCharacterReaction(mood) {
+            if (!gameScreen.classList.contains('active') || celebrationPending) return;
+            const now = Date.now();
+            if (now - lastReactionAt < 1500 || characterLayer.childElementCount > 0) return;
+            lastReactionAt = now;
+
+            const positions = [
+                'reaction-left reaction-top',
+                'reaction-right reaction-top',
+                'reaction-left reaction-middle',
+                'reaction-right reaction-middle',
+                'reaction-left reaction-bottom',
+                'reaction-right reaction-bottom'
+            ];
+            const choices = positions.map((_, i) => i).filter(i => i !== lastReactionPosition);
+            const position = choices[Math.floor(Math.random() * choices.length)];
+            lastReactionPosition = position;
+
+            const el = document.createElement('div');
+            el.className = 'reaction ' + mood + ' ' + positions[position];
+            el.innerHTML = characterSvg(chooseCharacter(), mood);
+            const text = document.createElement('span');
+            text.className = 'reaction-text';
+            const messages = mood === 'correct'
+                ? ['Süpersin!', 'Çok güzel!', 'Aferin!']
+                : ['Hi hi hi!', 'Bir daha deneyelim!', 'Hihi, az kaldı!'];
+            text.textContent = messages[Math.floor(Math.random() * messages.length)];
+            el.appendChild(text);
+            characterLayer.appendChild(el);
+            setTimeout(() => el.remove(), 1450);
+
+            if (soundEnabled) {
+                const notes = mood === 'correct' ? [784, 1047] : [520, 620, 540];
+                notes.forEach((freq, i) => {
+                    setTimeout(() => {
+                        if (soundEnabled && el.isConnected) playTone(freq, .1, 'sine', .055, mood === 'wrong' ? freq + 100 : freq);
+                    }, 160 + i * 100);
+                });
+            }
+        }
+
+        function showCharacterCelebration() {
+            characterLayer.innerHTML = '';
+            celebrationPending = false;
+            if (!winModalEl.classList.contains('active')) return;
+            const el = document.createElement('div');
+            el.className = 'celebration';
+            const colors = ['#EC4899', '#A78BFA', '#38BDF8', '#FACC15', '#4ADE80'];
+            for (let i = 0; i < 36; i++) {
+                const bit = document.createElement('span');
+                bit.className = 'party-confetti';
+                bit.style.left = (Math.random() * 100) + '%';
+                bit.style.background = colors[i % colors.length];
+                bit.style.animationDelay = (Math.random() * .35) + 's';
+                bit.style.animationDuration = (1.8 + Math.random() * .7) + 's';
+                bit.style.setProperty('--drift', Math.round(Math.random() * 120 - 60) + 'px');
+                el.appendChild(bit);
+            }
+            const offset = Math.floor(Math.random() * 3);
+            for (let i = 0; i < 3; i++) {
+                const dancer = document.createElement('div');
+                dancer.className = 'dancer dancer-' + (i + 1);
+                dancer.innerHTML = characterSvg((offset + i) % 3, 'win');
+                el.appendChild(dancer);
+            }
+            characterLayer.appendChild(el);
+            setTimeout(() => el.remove(), 2800);
+        }
+
+        function completePuzzleCelebration() {
+            celebrationPending = true;
+            characterLayer.innerHTML = '';
+            setTimeout(() => {
+                if (!celebrationPending) return;
+                playWinMelody();
+                if (!reducedCharacterMotion()) launchConfetti();
+                winModalEl.classList.add('active');
+                showCharacterCelebration();
+            }, 300);
+        }
+
+        ['back-setup-btn', 'change-theme-btn'].forEach(id => {
+            document.getElementById(id).addEventListener('click', clearCharacterReactions);
+        });
+
+        /* =========================================================
            6. PWA DESTEĞİ (Manifest, İkonlar, Service Worker, Yükle)
         ========================================================= */
         let deferredInstallPrompt = null;
         let currentManifestJson = '';
-        const SW_SCRIPT_TEXT = "const CACHE_PREFIX = 'renkli-yapboz-';\nconst CACHE_NAME = CACHE_PREFIX + 'v1-75e8ada1c1';\nconst APP_FILES = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.webmanifest\",\n  \"./icons/icon-192.png\",\n  \"./icons/icon-512.png\",\n  \"./icons/icon-maskable-512.png\",\n  \"./icons/apple-touch-icon.png\",\n  \"./fonts/fredoka-latin-2.woff2\",\n  \"./fonts/fredoka-latin-ext-1.woff2\",\n  \"./fonts/fredoka.css\"\n];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    await cache.addAll(APP_FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));\n    await self.skipWaiting();\n  })());\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const keys = await caches.keys();\n    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  event.respondWith((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    if (request.mode === 'navigate') {\n      const page = await cache.match(new URL('./index.html', self.registration.scope).href);\n      if (page) return page;\n    }\n    const cached = await cache.match(request, { ignoreSearch: true });\n    if (cached) return cached;\n    const response = await fetch(request);\n    if (response.ok && response.type === 'basic') {\n      await cache.put(request, response.clone());\n    }\n    return response;\n  })());\n});\n";
+        const SW_SCRIPT_TEXT = "const CACHE_PREFIX = 'renkli-yapboz-';\nconst CACHE_NAME = CACHE_PREFIX + 'v2-photos-characters-1';\nconst APP_FILES = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.webmanifest\",\n  \"./icons/icon-192.png\",\n  \"./icons/icon-512.png\",\n  \"./icons/icon-maskable-512.png\",\n  \"./icons/apple-touch-icon.png\",\n  \"./fonts/fredoka-latin-2.woff2\",\n  \"./fonts/fredoka-latin-ext-1.woff2\",\n  \"./fonts/fredoka.css\"\n];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    await cache.addAll(APP_FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));\n    await self.skipWaiting();\n  })());\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const keys = await caches.keys();\n    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  event.respondWith((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    if (request.mode === 'navigate') {\n      const page = await cache.match(new URL('./index.html', self.registration.scope).href);\n      if (page) return page;\n    }\n    const cached = await cache.match(request, { ignoreSearch: true });\n    if (cached) return cached;\n    const response = await fetch(request);\n    if (response.ok && response.type === 'basic') {\n      await cache.put(request, response.clone());\n    }\n    return response;\n  })());\n});\n";
 
         function createPwaIconDataUrl(size = 512) {
             const c = document.createElement('canvas');
