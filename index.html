@@ -874,6 +874,56 @@
             .mode-btn { min-height: 38px; font-size: .72rem; }
         }
 
+
+        #extra-levels.memory-levels {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+        #extra-levels.memory-levels .diff-pill {
+            padding: 6px 5px;
+            font-size: .9rem;
+            white-space: nowrap;
+        }
+        #extra-levels.memory-levels .diff-pill[data-level="32"] {
+            grid-column: span 1;
+        }
+
+        #memory-board.memory-large .memory-card { perspective: 600px; }
+        #memory-board.memory-large .memory-inner { will-change: transform; }
+        #memory-board.memory-large .memory-front,
+        #memory-board.memory-large .memory-back {
+            border-width: 2px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(138,92,184,.16);
+        }
+        #memory-board.memory-large .memory-card.matched .memory-front {
+            box-shadow: 0 0 0 1px #BBF7D0;
+        }
+        #memory-board.memory-large .memory-back svg { width: 58%; height: 58%; }
+        #memory-board.memory-large .memory-check {
+            right: 2px; bottom: 2px; width: 14px; height: 14px;
+            font-size: 9px; border-width: 1px;
+        }
+        #extra-screen.memory-large-screen .extra-stats {
+            flex-wrap: nowrap; gap: 3px;
+        }
+        #extra-screen.memory-large-screen .extra-stat {
+            padding: 3px 6px; font-size: .72rem;
+        }
+        #extra-screen.memory-large-screen { gap: 5px; }
+        #extra-levels.memory-levels { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        #extra-levels.memory-levels .diff-pill:nth-child(-n+3) { grid-column: span 2; }
+        #extra-levels.memory-levels .diff-pill:nth-child(4) { grid-column: 2 / span 2; }
+        #extra-levels.memory-levels .diff-pill:nth-child(5) { grid-column: 4 / span 2; }
+
+        @media (orientation: landscape) and (max-height: 620px) {
+            #extra-screen.memory-large-screen .top-bar { height: 38px; }
+            #extra-screen.memory-large-screen .icon-btn { width: 32px; height: 32px; font-size: .9rem; }
+            #extra-screen.memory-large-screen .extra-stat { padding: 1px 7px; }
+            #extra-levels.memory-levels .diff-pill { padding: 4px 3px; font-size: .8rem; }
+        }
+
     </style>
 </head>
 <body>
@@ -2897,9 +2947,10 @@
                 : 'Resmini seç, parçaları boşluğa kaydır! ✨';
             document.getElementById('extra-level-title').textContent =
                 selectedMode === 'memory' ? 'Kaç kart olsun?' : 'Kaç parçalı olsun?';
-            const levels = selectedMode === 'memory' ? [6, 8, 12, 16] : [3, 4, 5];
+            const levels = selectedMode === 'memory' ? [6, 8, 12, 16, 32] : [3, 4, 5];
             const container = document.getElementById('extra-levels');
             container.innerHTML = '';
+            container.classList.toggle('memory-levels', selectedMode === 'memory');
             levels.forEach(level => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -2994,7 +3045,43 @@
             return result;
         }
 
+        function memorySvgPicture(index) {
+            const designs = [
+                ['Kalp', '#FFE4EE', '<path d="M50 84 C40 74 12 55 12 35 C12 15 36 10 50 29 C64 10 88 15 88 35 C88 55 60 74 50 84Z" fill="#F43F5E"/>'],
+                ['Güneş', '#FFF4CC', '<g stroke="#F59E0B" stroke-width="7" stroke-linecap="round"><path d="M50 7V16 M50 84V93 M7 50H16 M84 50H93 M19 19L26 26 M74 74L81 81 M19 81L26 74 M74 26L81 19"/></g><circle cx="50" cy="50" r="25" fill="#FACC15"/><circle cx="42" cy="46" r="3" fill="#4A375A"/><circle cx="58" cy="46" r="3" fill="#4A375A"/><path d="M40 56Q50 67 60 56" fill="none" stroke="#4A375A" stroke-width="4" stroke-linecap="round"/>'],
+                ['Ay', '#EDE9FE', '<path d="M65 12 C29 10 12 43 25 68 C37 91 72 94 87 65 C57 78 39 42 65 12Z" fill="#8B5CF6"/><circle cx="77" cy="25" r="5" fill="#F59E0B"/>'],
+                ['Balon', '#E0F2FE', '<path d="M50 72 Q40 82 52 94" fill="none" stroke="#4A375A" stroke-width="3"/><ellipse cx="50" cy="39" rx="27" ry="33" fill="#0EA5E9"/><path d="M50 69L43 79H57Z" fill="#0284C7"/><path d="M34 36Q35 23 45 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
+                ['Elma', '#DCFCE7', '<path d="M50 30Q49 18 57 9" fill="none" stroke="#854D0E" stroke-width="6" stroke-linecap="round"/><path d="M54 23Q65 7 82 15Q73 32 54 29Z" fill="#16A34A"/><path d="M50 32C18 17 10 46 20 67C29 89 40 91 50 83C63 92 73 86 82 65C94 39 77 19 50 32Z" fill="#EF4444"/><path d="M30 43Q26 51 29 59" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
+                ['Balık', '#CCFBF1', '<path d="M66 50L91 27V74Z" fill="#F97316"/><ellipse cx="44" cy="50" rx="34" ry="24" fill="#FB923C"/><path d="M40 28Q52 10 62 32M41 72Q50 88 59 70" fill="#EA580C"/><circle cx="27" cy="44" r="5" fill="#4A375A"/><path d="M43 36Q53 50 43 64" fill="none" stroke="#fff" stroke-width="4"/>'],
+                ['Ağaç', '#ECFCCB', '<rect x="42" y="57" width="16" height="34" rx="4" fill="#92400E"/><path d="M50 8L83 44H68L91 72H9L32 44H17Z" fill="#15803D" stroke="#15803D" stroke-width="3" stroke-linejoin="round"/><circle cx="43" cy="46" r="5" fill="#FDE047"/><circle cx="62" cy="61" r="5" fill="#FB7185"/>'],
+                ['Roket', '#E0E7FF', '<path d="M34 70L28 91L48 83L69 91L65 68Z" fill="#F97316"/><path d="M32 48L13 73L34 76M68 48L87 73L66 76Z" fill="#6366F1"/><path d="M50 7C77 25 76 61 67 79H33C24 59 25 27 50 7Z" fill="#fff" stroke="#6366F1" stroke-width="4"/><circle cx="50" cy="40" r="12" fill="#38BDF8" stroke="#6366F1" stroke-width="4"/>'],
+                ['Mantar', '#FCE7F3', '<path d="M37 49H63L69 84Q50 95 31 84Z" fill="#FFF7ED" stroke="#C4A484" stroke-width="3"/><path d="M9 53C12 6 88 6 91 53Z" fill="#DB2777"/><circle cx="36" cy="35" r="8" fill="#fff"/><circle cx="62" cy="29" r="6" fill="#fff"/><circle cx="76" cy="44" r="5" fill="#fff"/>'],
+                ['Şemsiye', '#DBEAFE', '<path d="M50 45V80Q50 94 37 88Q32 85 32 79" fill="none" stroke="#4A375A" stroke-width="5" stroke-linecap="round"/><path d="M50 13V22" stroke="#4A375A" stroke-width="5"/><path d="M8 53C12 7 88 7 92 53Q81 43 71 53Q60 43 50 53Q39 43 29 53Q18 43 8 53Z" fill="#3B82F6"/><path d="M50 18Q34 32 29 53Q39 43 50 53Q60 43 71 53Q65 30 50 18Z" fill="#FBBF24"/>'],
+                ['Ev', '#FFEDD5', '<rect x="20" y="43" width="60" height="46" rx="3" fill="#fff" stroke="#C2410C" stroke-width="3"/><path d="M9 47L50 11L91 47Z" fill="#C2410C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="61" width="19" height="28" rx="3" fill="#A16207"/><rect x="27" y="51" width="12" height="12" fill="#38BDF8"/><rect x="65" y="51" width="9" height="12" fill="#38BDF8"/>'],
+                ['Araba', '#FEE2E2', '<path d="M24 45L34 25H65L78 45Z" fill="#7C3AED"/><path d="M36 31L30 44H46V31ZM52 31V44H69L61 31Z" fill="#E0F2FE"/><rect x="9" y="43" width="82" height="32" rx="10" fill="#A855F7"/><circle cx="28" cy="75" r="12" fill="#4A375A"/><circle cx="73" cy="75" r="12" fill="#4A375A"/><circle cx="28" cy="75" r="5" fill="#fff"/><circle cx="73" cy="75" r="5" fill="#fff"/>'],
+                ['Gökkuşağı', '#F0FDFA', '<path d="M15 76V51A35 35 0 0 1 85 51V76" fill="none" stroke="#EF4444" stroke-width="12"/><path d="M27 76V51A23 23 0 0 1 73 51V76" fill="none" stroke="#FACC15" stroke-width="12"/><path d="M39 76V51A11 11 0 0 1 61 51V76" fill="none" stroke="#3B82F6" stroke-width="12"/><g fill="#fff"><ellipse cx="20" cy="78" rx="17" ry="10"/><ellipse cx="80" cy="78" rx="17" ry="10"/></g>'],
+                ['Dondurma', '#F3E8FF', '<path d="M29 49H72L50 94Z" fill="#D9A066"/><path d="M37 57L61 77M34 67L52 84M63 56L43 84" fill="none" stroke="#A16207" stroke-width="3"/><circle cx="36" cy="39" r="18" fill="#F9A8D4"/><circle cx="63" cy="39" r="18" fill="#F9A8D4"/><circle cx="50" cy="25" r="18" fill="#F472B6"/><rect x="27" y="40" width="46" height="16" rx="8" fill="#F472B6"/>'],
+                ['Taç', '#FEF9C3', '<path d="M12 29L31 48L50 17L69 48L88 29L79 77H21Z" fill="#EAB308" stroke="#A16207" stroke-width="3" stroke-linejoin="round"/><rect x="21" y="77" width="58" height="12" rx="3" fill="#A16207"/><circle cx="50" cy="57" r="8" fill="#EC4899"/><circle cx="29" cy="61" r="5" fill="#3B82F6"/><circle cx="71" cy="61" r="5" fill="#10B981"/>'],
+                ['Yelkenli', '#E0F2FE', '<path d="M48 12V66H17Z" fill="#fff" stroke="#0E7490" stroke-width="3" stroke-linejoin="round"/><path d="M55 24L83 65H55Z" fill="#EF4444"/><path d="M12 70H89L75 89H26Z" fill="#0E7490"/><path d="M13 95Q30 88 47 95T85 95" fill="none" stroke="#38BDF8" stroke-width="4"/>']
+            ];
+            const d = designs[index % designs.length];
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><rect width="100" height="100" fill="' + d[1] + '"/><g transform="translate(8 8) scale(.84)">' + d[2] + '</g></svg>';
+            return {
+                image: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+                name: d[0],
+                source: 'svg'
+            };
+        }
+
         async function fillMemoryPictures(pictures, pairCount) {
+            if (pairCount === 16) {
+                const result = pictures.slice();
+                const designs = shuffled(Array.from({ length: 16 }, (_, i) => i));
+                while (result.length < pairCount) {
+                    result.push(memorySvgPicture(designs.pop()));
+                }
+                return result;
+            }
             const result = pictures.slice();
             const emojis = ['🐰', '🦁', '🐼', '🐸', '🐙', '🦋', '🌻', '🍓'];
             let fallbackIndex = 0;
@@ -3124,6 +3211,8 @@
             memoryBoard.innerHTML = '';
             slidingBoard.innerHTML = '';
             memoryBoard.hidden = mode !== 'memory';
+            memoryBoard.classList.toggle('memory-large', mode === 'memory' && level === 32);
+            extraScreen.classList.toggle('memory-large-screen', mode === 'memory' && level === 32);
             slidingBoard.hidden = mode !== 'sliding';
             document.getElementById('sliding-tools').hidden = mode !== 'sliding';
             extraStage.classList.toggle('has-tools', mode === 'sliding');
@@ -3205,6 +3294,25 @@
             const game = extra;
             const stage = extraStage.getBoundingClientRect();
             const landscape = window.matchMedia('(orientation: landscape) and (max-height: 620px)').matches;
+
+            if (game.mode === 'memory' && game.level === 32) {
+                const isWide = window.innerWidth > window.innerHeight;
+                const c = isWide ? 8 : 4;
+                const r = isWide ? 4 : 8;
+                const small = window.innerWidth <= 370 || window.innerHeight <= 400;
+                const gap = small ? 4 : 6;
+                const w = Math.max(1, Math.floor((stage.width - 4 - gap * (c - 1)) / c));
+                const h = Math.max(1, Math.floor((stage.height - 4 - gap * (r - 1)) / r));
+                // Use the available space while keeping images proportional and recognizable.
+                const cardW = isWide ? Math.min(w, Math.floor(h * 1.45), 150) : Math.min(w, Math.floor(h * 1.5), 150);
+                const cardH = isWide ? Math.min(h, Math.floor(cardW * 1.15), 130) : Math.min(h, Math.floor(cardW * 1.15), 130);
+                memoryBoard.style.gap = gap + 'px';
+                memoryBoard.style.setProperty('--cols', c);
+                memoryBoard.style.setProperty('--rows', r);
+                memoryBoard.style.width = (c * cardW + (c - 1) * gap) + 'px';
+                memoryBoard.style.height = (r * cardH + (r - 1) * gap) + 'px';
+                return;
+            }
 
             if (game.mode === 'memory') {
                 const count = game.level;
@@ -3415,7 +3523,7 @@
         ========================================================= */
         let deferredInstallPrompt = null;
         let currentManifestJson = '';
-        const SW_SCRIPT_TEXT = "const CACHE_PREFIX = 'renkli-yapboz-';\nconst CACHE_NAME = CACHE_PREFIX + 'v3-game-modes-1';\nconst APP_FILES = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.webmanifest\",\n  \"./icons/icon-192.png\",\n  \"./icons/icon-512.png\",\n  \"./icons/icon-maskable-512.png\",\n  \"./icons/apple-touch-icon.png\",\n  \"./fonts/fredoka-latin-2.woff2\",\n  \"./fonts/fredoka-latin-ext-1.woff2\",\n  \"./fonts/fredoka.css\"\n];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    await cache.addAll(APP_FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));\n    await self.skipWaiting();\n  })());\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const keys = await caches.keys();\n    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  event.respondWith((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    if (request.mode === 'navigate') {\n      const page = await cache.match(new URL('./index.html', self.registration.scope).href);\n      if (page) return page;\n    }\n    const cached = await cache.match(request, { ignoreSearch: true });\n    if (cached) return cached;\n    const response = await fetch(request);\n    if (response.ok && response.type === 'basic') {\n      await cache.put(request, response.clone());\n    }\n    return response;\n  })());\n});\n";
+        const SW_SCRIPT_TEXT = "const CACHE_PREFIX = 'renkli-yapboz-';\nconst CACHE_NAME = CACHE_PREFIX + 'v4-memory-32-1';\nconst APP_FILES = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.webmanifest\",\n  \"./icons/icon-192.png\",\n  \"./icons/icon-512.png\",\n  \"./icons/icon-maskable-512.png\",\n  \"./icons/apple-touch-icon.png\",\n  \"./fonts/fredoka-latin-2.woff2\",\n  \"./fonts/fredoka-latin-ext-1.woff2\",\n  \"./fonts/fredoka.css\"\n];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    await cache.addAll(APP_FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));\n    await self.skipWaiting();\n  })());\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const keys = await caches.keys();\n    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  event.respondWith((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    if (request.mode === 'navigate') {\n      const page = await cache.match(new URL('./index.html', self.registration.scope).href);\n      if (page) return page;\n    }\n    const cached = await cache.match(request, { ignoreSearch: true });\n    if (cached) return cached;\n    const response = await fetch(request);\n    if (response.ok && response.type === 'basic') {\n      await cache.put(request, response.clone());\n    }\n    return response;\n  })());\n});\n";
 
         function createPwaIconDataUrl(size = 512) {
             const c = document.createElement('canvas');

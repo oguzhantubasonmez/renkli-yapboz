@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'renkli-yapboz-';
-const CACHE_NAME = CACHE_PREFIX + 'v3-game-modes-1';
+const CACHE_NAME = CACHE_PREFIX + 'v4-memory-32-1';
 const APP_FILES = [
   "./",
   "./index.html",
