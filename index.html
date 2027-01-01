@@ -694,6 +694,186 @@
             .pwa-tip { min-height: 0; }
         }
 
+
+        [hidden] { display: none !important; }
+        .mode-picker {
+            display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 8px; width: 100%; max-width: 960px; flex-shrink: 0;
+            margin-bottom: 8px; padding: 2px 2px 4px;
+        }
+        .mode-btn {
+            min-height: 42px; padding: 6px 4px; border-radius: 16px;
+            background: rgba(255,255,255,.88); color: #4A375A;
+            font-size: clamp(.78rem,2vw,1rem); line-height: 1.15;
+            cursor: pointer; text-align: center;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg,#FCE7F3,#EDE9FE);
+            border-color: #A78BFA; color: #6B21A8;
+            box-shadow: 0 0 0 2px #FFE066,0 4px 10px rgba(138,92,184,.16);
+        }
+        .extra-best, .extra-options {
+            width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .best-score { font-size: .82rem; font-weight: 700; color: #6B21A8; text-align: center; min-height: 1.1em; }
+        .number-toggle {
+            padding: 6px 14px; border-radius: 999px; background: #F3E8FF;
+            color: #5F3DC4; font-size: .82rem; cursor: pointer;
+        }
+        #extra-screen { gap: 8px; }
+        .extra-stats {
+            display: flex; flex-shrink: 0; flex-wrap: wrap; justify-content: center;
+            align-items: center; gap: 6px; width: 100%;
+        }
+        .extra-stat {
+            background: rgba(255,255,255,.86); border: 2px solid #fff;
+            border-radius: 999px; padding: 4px 11px; font-size: .85rem;
+            font-weight: 700; color: #4A375A; white-space: nowrap;
+        }
+        .extra-stage {
+            flex: 1; min-height: 0; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        #memory-board {
+            display: grid; gap: 10px; flex-shrink: 0;
+            grid-template-columns: repeat(var(--cols),minmax(0,1fr));
+            grid-template-rows: repeat(var(--rows),minmax(0,1fr));
+        }
+        .memory-card {
+            position: relative; min-width: 0; min-height: 0; width: 100%; height: 100%;
+            padding: 0; border: 0; background: transparent; perspective: 800px;
+            cursor: pointer; border-radius: 18px; touch-action: manipulation;
+        }
+        .memory-inner {
+            position: relative; display: block; width: 100%; height: 100%;
+            transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+            transition: transform .45s cubic-bezier(.3,.8,.3,1);
+        }
+        .memory-card.flipped .memory-inner, .memory-card.matched .memory-inner { transform: rotateY(180deg); }
+        .memory-front, .memory-back {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border-radius: 18px; border: 3px solid #fff;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            box-shadow: 0 5px 12px rgba(138,92,184,.17);
+        }
+        .memory-back {
+            background: radial-gradient(circle at 25% 20%,rgba(255,255,255,.45),transparent 35%),
+                        linear-gradient(135deg,#F472B6,#A78BFA 55%,#38BDF8);
+        }
+        .memory-back svg { width: 48%; height: 48%; max-width: 72px; max-height: 72px; }
+        .memory-front { transform: rotateY(180deg); background: #fff; }
+        .memory-front img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .memory-emoji { font-size: clamp(2rem,10vw,4rem); line-height: 1; }
+        .memory-card.matched .memory-front { border-color: #4ADE80; box-shadow: 0 0 0 2px #BBF7D0,0 4px 10px rgba(34,197,94,.18); }
+        .memory-check {
+            position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px;
+            border-radius: 50%; background: #22C55E; border: 2px solid #fff; color: #fff;
+            display: none; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+        }
+        .memory-card.matched .memory-check { display: flex; }
+        .memory-card:focus-visible, .slide-tile:focus-visible { outline: 3px solid #6B21A8; outline-offset: 2px; }
+
+        #sliding-board {
+            position: relative; flex-shrink: 0; overflow: hidden; border-radius: 18px;
+            background: rgba(255,255,255,.65); box-shadow: 0 0 0 4px #fff,0 8px 22px rgba(138,92,184,.2);
+            touch-action: manipulation;
+        }
+        #sliding-board::before {
+            content: ""; position: absolute; inset: 0;
+            background: repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 12px,rgba(233,213,255,.35) 12px 24px);
+        }
+        .slide-tile {
+            position: absolute; left: 0; top: 0; padding: 0; margin: 0;
+            border: 2px solid rgba(255,255,255,.85); border-radius: 10px;
+            background-repeat: no-repeat; cursor: pointer; overflow: hidden;
+            transition: transform .18s ease-out; touch-action: manipulation;
+            background-clip: padding-box;
+        }
+        .slide-number {
+            position: absolute; left: 4px; top: 4px; min-width: 22px; padding: 1px 5px;
+            border-radius: 999px; background: rgba(255,255,255,.92); color: #4A375A;
+            font-size: clamp(.7rem,3.2vw,1rem); font-weight: 700; line-height: 1.35;
+            box-shadow: 0 1px 4px rgba(74,55,90,.2);
+        }
+        #sliding-board.hide-numbers .slide-number { display: none; }
+        .slide-tile.in-place { box-shadow: inset 0 0 0 2px rgba(74,222,128,.85); }
+        .slide-tile.blocked { animation: tileBlocked .25s ease; }
+        @keyframes tileBlocked { 25% { translate: -2px 0; } 75% { translate: 2px 0; } 100% { translate: 0 0; } }
+        .sliding-tools {
+            display: flex; flex-shrink: 0; align-items: center; justify-content: center;
+            gap: 12px; padding: 6px 10px; margin: 0 auto 2px; width: 100%; max-width: 640px;
+            background: rgba(255,255,255,.8); border: 3px solid #fff; border-radius: 20px;
+        }
+        .sliding-preview-wrap { display: flex; align-items: center; gap: 10px; }
+        #sliding-preview {
+            width: 64px; height: 64px; object-fit: cover; border-radius: 12px;
+            border: 2px solid #FFE066; display: block;
+        }
+        .sliding-tool-buttons { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+        #extra-win-result { margin-top: 5px; color: #4A375A; font-size: .9rem; font-weight: 700; }
+
+        .extra-stage.has-tools { flex-direction: column; }
+
+        @media (orientation: landscape) and (max-height: 620px) {
+            #setup-screen { display: none; }
+            #setup-screen.active {
+                display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+                grid-template-rows: auto 1fr; align-items: center; gap: 4px 14px;
+            }
+            #setup-screen .setup-header { grid-column: 1; grid-row: 1; text-align: left; }
+            #setup-screen .mode-picker { grid-column: 2; grid-row: 1; margin-bottom: 4px; }
+            #setup-screen .setup-body { grid-column: 1 / -1; grid-row: 2; align-self: stretch; height: auto; max-width: 1100px; justify-self: center; }
+            .mode-btn { min-height: 34px; padding: 4px; }
+            #setup-screen .setup-body { height: auto; min-height: 0; }
+            #extra-screen { gap: 4px; }
+            .extra-stage.has-tools { flex-direction: row; }
+            .extra-stage.has-tools .sliding-tools {
+                width: 190px; flex-direction: column; margin: 0; padding: 8px; gap: 6px;
+            }
+            .extra-stage.has-tools .sliding-preview-wrap { gap: 6px; }
+            #sliding-preview { width: 76px; height: 76px; }
+            #memory-board { gap: 7px; }
+        }
+        @media (max-height: 700px) and (orientation: portrait) {
+            .mode-picker { margin-bottom: 4px; }
+            .mode-btn { min-height: 34px; flex-direction: column; gap: 0; font-size: .72rem; }
+            .mode-btn .mode-icon { font-size: 1rem; }
+            #setup-screen .setup-body { flex: 1 1 0; }
+            #setup-screen { overflow-y: auto; }
+            .extra-options { gap: 4px; }
+        }
+        @media (max-width: 420px) {
+            .mode-btn { flex-wrap: wrap; gap: 3px; }
+            #memory-board { gap: 8px; }
+            .slide-tile { border-radius: 7px; }
+            .slide-number { min-width: 18px; left: 2px; top: 2px; padding: 0 3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .memory-inner, .slide-tile { transition: none !important; }
+            .slide-tile.blocked { animation: none !important; }
+        }
+
+
+        @media (orientation: landscape) and (max-height: 620px) {
+            #setup-screen .setup-title { font-size: 1.3rem; white-space: nowrap; }
+            #setup-subtitle { font-size: .76rem !important; }
+            .mode-btn { font-size: .82rem; white-space: nowrap; }
+        }
+        @media (max-height: 700px) and (orientation: portrait) {
+            #setup-subtitle { display: none; }
+            .picture-picker .theme-thumb { width: 44px; height: 44px; }
+            .saved-photos { padding-top: 3px; }
+            .saved-photos-list { padding: 5px 5px 3px; }
+            #setup-screen .setup-header { margin-bottom: 2px; }
+        }
+        @media (max-width: 420px) {
+            .mode-btn { flex-direction: column; gap: 1px; min-height: 46px; font-size: .76rem; }
+            #setup-screen .mode-btn .mode-icon { font-size: 1rem; }
+        }
+        @media (max-width: 420px) and (max-height: 700px) and (orientation: portrait) {
+            .mode-btn { min-height: 38px; font-size: .72rem; }
+        }
+
     </style>
 </head>
 <body>
@@ -709,8 +889,14 @@
     <section id="setup-screen" class="screen active">
         <header class="setup-header">
             <h1 class="setup-title">🧩 Renkli Yapboz Dünyası</h1>
-            <div style="font-size:0.92rem;font-weight:600;color:#7E22CE;">Resmini ve parça sayısını seç, hemen başla! ✨</div>
+            <div id="setup-subtitle" style="font-size:0.92rem;font-weight:600;color:#7E22CE;">Resmini ve parça sayısını seç, hemen başla! ✨</div>
         </header>
+
+        <nav class="mode-picker" aria-label="Oyun seç">
+            <button type="button" class="kid-btn mode-btn active" data-mode="jigsaw" aria-pressed="true"><span class="mode-icon">🧩</span> Yapboz</button>
+            <button type="button" class="kid-btn mode-btn" data-mode="memory" aria-pressed="false"><span class="mode-icon">🃏</span> Hafıza Kartları</button>
+            <button type="button" class="kid-btn mode-btn" data-mode="sliding" aria-pressed="false"><span class="mode-icon">🔢</span> Kaydırmalı Yapboz</button>
+        </nav>
 
         <div class="setup-body">
             <div class="picture-picker">
@@ -731,6 +917,7 @@
             </div>
 
             <div class="setup-controls">
+                <div id="jigsaw-options" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;">
                 <div style="font-size:0.95rem;font-weight:700;color:#6B21A8;">Kaç parça olsun?</div>
                 <div class="diff-row" style="flex-wrap:wrap;">
                     <button class="diff-pill active" data-grid="2x2">4 Parça</button>
@@ -739,6 +926,13 @@
                     <button class="diff-pill" data-grid="4x4">16 Parça</button>
                     <button class="diff-pill" data-grid="6x4">24 Parça</button>
                     <button class="diff-pill" data-grid="8x4">32 Parça</button>
+                </div>
+                </div>
+                <div id="extra-options" class="extra-options" hidden>
+                    <div id="extra-level-title" style="font-size:.95rem;font-weight:700;color:#6B21A8;">Kaç kart olsun?</div>
+                    <div id="extra-levels" class="diff-row" style="flex-wrap:wrap;"></div>
+                    <button id="setup-number-toggle" type="button" class="kid-btn number-toggle" aria-pressed="true" hidden>🔢 Numaralar: Açık</button>
+                    <div id="extra-setup-best" class="best-score"></div>
                 </div>
                 <button id="start-game-btn" class="kid-btn start-btn">▶ Oyuna Başla</button>
                 <button id="install-pwa-btn" class="kid-btn install-btn">📲 Uygulamayı Yükle</button>
@@ -772,12 +966,46 @@
         </main>
     </section>
 
+    <!-- 3. HAFİZA KARTLARI VE KAYDIRMALI YAPBOZ -->
+    <section id="extra-screen" class="screen">
+        <header class="top-bar">
+            <div class="top-bar-group">
+                <button id="extra-back" type="button" class="kid-btn icon-btn" style="background:linear-gradient(180deg,#E9D5FF,#C084FC);color:#3B0764;" title="Geri" aria-label="Geri">←</button>
+                <span id="extra-title" class="theme-badge">🃏 Hafıza Kartları</span>
+            </div>
+            <div class="top-bar-group">
+                <button id="extra-restart" type="button" class="kid-btn icon-btn" style="background:#FEF08A;color:#78350F;" title="Yeniden başla" aria-label="Yeniden başla">🔄</button>
+                <button id="extra-sound" type="button" class="kid-btn icon-btn" style="background:linear-gradient(180deg,#BAE6FD,#38BDF8);color:#0C4A6E;" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+            </div>
+        </header>
+        <div class="extra-stats">
+            <span id="extra-moves" class="extra-stat">Hamle: 0</span>
+            <span id="extra-time" class="extra-stat">⏱️ 00:00</span>
+            <span id="extra-progress" class="extra-stat"></span>
+            <span id="extra-best" class="extra-stat" hidden></span>
+        </div>
+        <main id="extra-stage" class="extra-stage">
+            <div id="memory-board" hidden></div>
+            <div id="sliding-board" hidden></div>
+            <aside id="sliding-tools" class="sliding-tools" hidden>
+                <div class="sliding-preview-wrap">
+                    <img id="sliding-preview" alt="Tamamlanmış resim">
+                    <span style="font-size:.85rem;font-weight:700;color:#6B21A8;">Hedef resim</span>
+                </div>
+                <div class="sliding-tool-buttons">
+                    <button id="game-number-toggle" type="button" class="kid-btn number-toggle" aria-pressed="true">🔢 Numaralar: Açık</button>
+                </div>
+            </aside>
+        </main>
+    </section>
+
     <!-- KUTLAMA MODALI -->
     <div id="win-modal">
         <div class="win-card">
             <div style="font-size:3.2rem;line-height:1;">🎉</div>
             <h2 style="margin:6px 0 2px;font-size:1.9rem;color:#DB2777;">Harikasın!</h2>
-            <div style="font-size:1.05rem;font-weight:600;color:#6B21A8;">Yapbozu Tamamladın! ⭐</div>
+            <div id="win-message" style="font-size:1.05rem;font-weight:600;color:#6B21A8;">Yapbozu Tamamladın! ⭐</div>
+            <div id="extra-win-result" hidden></div>
             <img id="win-preview-img" class="win-preview" alt="Tamamlanan Yapboz">
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
                 <button id="replay-btn" class="kid-btn" style="padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#69DB7C,#2F9E44);color:#FFF;">🔄 Tekrar Oyna</button>
@@ -1830,6 +2058,14 @@
         }
 
         function startGame() {
+            if (typeof selectedMode !== 'undefined' && selectedMode !== 'jigsaw') {
+                startExtraGame();
+                return;
+            }
+            if (typeof stopExtraGame === 'function') {
+                stopExtraGame();
+                resetJigsawWinContent();
+            }
             if (setupScreen.classList.contains('active') && photoLoading) {
                 showPhotoMessage('Fotoğraf hazırlanıyor, bir an bekle… ✨');
                 return;
@@ -2449,7 +2685,8 @@
         }
 
         function showCharacterReaction(mood) {
-            if (!gameScreen.classList.contains('active') || celebrationPending) return;
+            const extraActive = document.getElementById('extra-screen').classList.contains('active');
+            if ((!gameScreen.classList.contains('active') && !extraActive) || celebrationPending) return;
             const now = Date.now();
             if (now - lastReactionAt < 1500 || characterLayer.childElementCount > 0) return;
             lastReactionAt = now;
@@ -2534,11 +2771,651 @@
         });
 
         /* =========================================================
+           7. HAFİZA KARTLARI VE KAYDIRMALI YAPBOZ
+        ========================================================= */
+        let selectedMode = 'jigsaw';
+        const extraLevels = { memory: 6, sliding: 3 };
+        let showSlideNumbers = true;
+        let extra = null;
+        let extraSequence = 0;
+        const extraScreen = document.getElementById('extra-screen');
+        const memoryBoard = document.getElementById('memory-board');
+        const slidingBoard = document.getElementById('sliding-board');
+        const extraStage = document.getElementById('extra-stage');
+        const memoryBestFallback = {};
+
+        try {
+            showSlideNumbers = localStorage.getItem('renkli-yapboz-slide-numbers') !== 'false';
+        } catch (e) {}
+
+        function shuffled(items) {
+            const result = items.slice();
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        function bestScoreKey(mode, level) {
+            return 'renkli-yapboz-best-' + mode + '-' + level;
+        }
+
+        function getBestScore(mode, level) {
+            const key = bestScoreKey(mode, level);
+            try {
+                const value = Number(localStorage.getItem(key));
+                if (Number.isInteger(value) && value > 0) return value;
+            } catch (e) {}
+            return memoryBestFallback[key] || null;
+        }
+
+        function saveBestScore(mode, level, moves) {
+            const previous = getBestScore(mode, level);
+            if (previous && previous <= moves) return false;
+            const key = bestScoreKey(mode, level);
+            memoryBestFallback[key] = moves;
+            try { localStorage.setItem(key, String(moves)); } catch (e) {}
+            return true;
+        }
+
+        function bestScoreText(mode, level) {
+            const best = getBestScore(mode, level);
+            return best ? 'En iyi: ' + best + ' hamle' : 'İlk rekorunu sen yap! ✨';
+        }
+
+        function selectedPicture() {
+            return useCustomImage && customImageDataUrl
+                ? customImageDataUrl
+                : generateThemeImage(currentThemeIndex);
+        }
+
+        function formatExtraTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function extraSeconds(game) {
+            if (!game) return 0;
+            let elapsed = game.elapsed;
+            if (game.runningSince !== null) elapsed += Date.now() - game.runningSince;
+            return Math.floor(Math.max(0, elapsed) / 1000);
+        }
+
+        function pauseExtraTimer(game) {
+            if (game && game.runningSince !== null) {
+                game.elapsed += Date.now() - game.runningSince;
+                game.runningSince = null;
+            }
+        }
+
+        function resumeExtraTimer() {
+            if (extra && !extra.finished && extraScreen.classList.contains('active') &&
+                !document.hidden && extra.runningSince === null) {
+                extra.runningSince = Date.now();
+            }
+        }
+
+        function syncExtraSound() {
+            document.getElementById('extra-sound').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function syncSlideNumbers() {
+            ['setup-number-toggle', 'game-number-toggle'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.setAttribute('aria-pressed', String(showSlideNumbers));
+                btn.textContent = '🔢 Numaralar: ' + (showSlideNumbers ? 'Açık' : 'Kapalı');
+            });
+            slidingBoard.classList.toggle('hide-numbers', !showSlideNumbers);
+        }
+
+        function toggleSlideNumbers() {
+            showSlideNumbers = !showSlideNumbers;
+            try { localStorage.setItem('renkli-yapboz-slide-numbers', String(showSlideNumbers)); } catch (e) {}
+            syncSlideNumbers();
+            playPopSound();
+        }
+
+        function renderModeSetup() {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === selectedMode;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            const isJigsaw = selectedMode === 'jigsaw';
+            document.getElementById('jigsaw-options').hidden = !isJigsaw;
+            document.getElementById('extra-options').hidden = isJigsaw;
+            const subtitle = document.getElementById('setup-subtitle');
+            if (isJigsaw) {
+                subtitle.textContent = 'Resmini ve parça sayısını seç, hemen başla! ✨';
+                return;
+            }
+            subtitle.textContent = selectedMode === 'memory'
+                ? 'Aynı resimleri bul, eşleştir! ✨'
+                : 'Resmini seç, parçaları boşluğa kaydır! ✨';
+            document.getElementById('extra-level-title').textContent =
+                selectedMode === 'memory' ? 'Kaç kart olsun?' : 'Kaç parçalı olsun?';
+            const levels = selectedMode === 'memory' ? [6, 8, 12, 16] : [3, 4, 5];
+            const container = document.getElementById('extra-levels');
+            container.innerHTML = '';
+            levels.forEach(level => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = extraLevels[selectedMode] === level;
+                btn.className = 'diff-pill' + (active ? ' active' : '');
+                btn.dataset.level = String(level);
+                btn.setAttribute('aria-pressed', String(active));
+                btn.textContent = selectedMode === 'memory' ? level + ' Kart' : level + '×' + level;
+                if (selectedMode === 'memory') btn.title = (level / 2) + ' çift';
+                btn.addEventListener('click', () => {
+                    playPopSound();
+                    extraLevels[selectedMode] = level;
+                    renderModeSetup();
+                });
+                container.appendChild(btn);
+            });
+            document.getElementById('setup-number-toggle').hidden = selectedMode !== 'sliding';
+            document.getElementById('extra-setup-best').textContent =
+                bestScoreText(selectedMode, extraLevels[selectedMode]);
+            syncSlideNumbers();
+        }
+
+        function stopExtraGame() {
+            extraSequence++;
+            if (extra) {
+                pauseExtraTimer(extra);
+                clearInterval(extra.interval);
+                clearTimeout(extra.mismatchTimer);
+                clearTimeout(extra.winTimer);
+            }
+            extra = null;
+            extraScreen.classList.remove('active');
+        }
+
+        function clearExtraConfetti() {
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            confettiAnimId = null;
+            confettiParticles = [];
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+
+        function leaveExtraGame() {
+            stopExtraGame();
+            clearExtraConfetti();
+            clearCharacterReactions();
+            winModalEl.classList.remove('active');
+            gameScreen.classList.remove('active');
+            setupScreen.classList.add('active');
+            renderModeSetup();
+            renderSetupThemes();
+        }
+
+        function resetJigsawWinContent() {
+            document.getElementById('win-message').textContent = 'Yapbozu Tamamladın! ⭐';
+            document.getElementById('extra-win-result').hidden = true;
+        }
+
+        function memoryPictures(pairCount) {
+            const result = [];
+            const seen = new Set();
+            function add(picture) {
+                if (result.length >= pairCount || seen.has(picture.image)) return;
+                seen.add(picture.image);
+                result.push(picture);
+            }
+            const builtin = THEMES.map((theme, i) => ({
+                image: generateThemeImage(i),
+                name: theme.name,
+                source: 'builtin',
+                index: i
+            }));
+            const photos = savedPhotos.map((photo, i) => ({
+                image: photo.dataUrl,
+                name: 'Fotoğrafım ' + (i + 1),
+                source: 'photo'
+            })).filter((photo, i, all) => all.findIndex(x => x.image === photo.image) === i);
+
+            const selected = selectedPicture();
+            const selectedKnown = [...photos, ...builtin].find(x => x.image === selected);
+            if (selectedKnown) add(selectedKnown);
+
+            let randomPhotos = shuffled(photos.filter(x => !seen.has(x.image)));
+            let randomBuiltin = shuffled(builtin.filter(x => !seen.has(x.image)));
+            // Mix the child's photos with the built-in pictures.
+            while (result.length < pairCount && (randomPhotos.length || randomBuiltin.length)) {
+                if (randomPhotos.length && (result.length % 2 === 1 || !randomBuiltin.length)) {
+                    add(randomPhotos.pop());
+                } else if (randomBuiltin.length) {
+                    add(randomBuiltin.pop());
+                }
+            }
+            return result;
+        }
+
+        async function fillMemoryPictures(pictures, pairCount) {
+            const result = pictures.slice();
+            const emojis = ['🐰', '🦁', '🐼', '🐸', '🐙', '🦋', '🌻', '🍓'];
+            let fallbackIndex = 0;
+            if (result.length < pairCount && result.length) {
+                try {
+                    const img = new Image();
+                    img.src = result[0].image;
+                    await img.decode();
+                    const needed = pairCount - result.length;
+                    const grid = Math.ceil(Math.sqrt(needed));
+                    for (let i = 0; i < needed; i++) {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 300;
+                        canvas.height = 300;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFF1F7';
+                        ctx.fillRect(0, 0, 300, 300);
+                        const w = img.naturalWidth / grid;
+                        const h = img.naturalHeight / grid;
+                        ctx.drawImage(img, (i % grid) * w, Math.floor(i / grid) * h, w, h, 0, 0, 300, 300);
+                        ctx.fillStyle = 'rgba(255,255,255,.88)';
+                        ctx.beginPath();
+                        ctx.arc(150, 150, 90, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.font = '110px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        const emoji = emojis[fallbackIndex++];
+                        ctx.fillText(emoji, 150, 155);
+                        result.push({ image: canvas.toDataURL('image/jpeg', .88), name: emoji, source: 'crop' });
+                    }
+                } catch (e) {
+                    // Emoji cards below cover any remaining pairs.
+                }
+            }
+            while (result.length < pairCount) {
+                const emoji = emojis[result.length % emojis.length];
+                result.push({ image: 'emoji:' + emoji, emoji, name: emoji, source: 'emoji' });
+            }
+            return result;
+        }
+
+        function slideNeighbors(index, n) {
+            const r = Math.floor(index / n), c = index % n;
+            const neighbors = [];
+            if (r > 0) neighbors.push(index - n);
+            if (r < n - 1) neighbors.push(index + n);
+            if (c > 0) neighbors.push(index - 1);
+            if (c < n - 1) neighbors.push(index + 1);
+            return neighbors;
+        }
+
+        function isSlidingSolved(tiles) {
+            return tiles.every((tile, index) => tile === (index === tiles.length - 1 ? 0 : index + 1));
+        }
+
+        function createSlidingShuffle(n) {
+            let tiles, paths;
+            do {
+                tiles = Array.from({ length: n * n }, (_, i) => i === n * n - 1 ? 0 : i + 1);
+                paths = [];
+                let empty = tiles.length - 1;
+                let previousEmpty = -1;
+                const count = n === 3 ? 24 : n === 4 ? 70 : 120;
+                for (let step = 0; step < count; step++) {
+                    const options = slideNeighbors(empty, n).filter(i => i !== previousEmpty);
+                    const next = options[Math.floor(Math.random() * options.length)];
+                    [tiles[empty], tiles[next]] = [tiles[next], tiles[empty]];
+                    paths.push({ from: empty, to: next });
+                    previousEmpty = empty;
+                    empty = next;
+                }
+            } while (isSlidingSolved(tiles));
+            return { tiles, paths };
+        }
+
+        function updateExtraStats() {
+            if (!extra) return;
+            document.getElementById('extra-moves').textContent = 'Hamle: ' + extra.moves;
+            document.getElementById('extra-time').textContent = '⏱️ ' + formatExtraTime(extraSeconds(extra));
+            if (extra.mode === 'memory') {
+                document.getElementById('extra-progress').textContent =
+                    'Çift: ' + extra.matches + ' / ' + (extra.level / 2);
+            } else {
+                const correct = extra.tiles.filter((tile, i) => tile !== 0 && tile === i + 1).length;
+                document.getElementById('extra-progress').textContent =
+                    'Doğru: ' + correct + ' / ' + (extra.level * extra.level - 1);
+            }
+            const best = getBestScore(extra.mode, extra.level);
+            const el = document.getElementById('extra-best');
+            el.hidden = !best;
+            el.textContent = best ? 'En iyi: ' + best + ' hamle' : '';
+        }
+
+        function beginExtraTimer(game) {
+            resumeExtraTimer();
+            game.interval = setInterval(() => {
+                if (extra === game && !game.finished) {
+                    document.getElementById('extra-time').textContent =
+                        '⏱️ ' + formatExtraTime(extraSeconds(game));
+                }
+            }, 250);
+        }
+
+        async function startExtraGame() {
+            if (setupScreen.classList.contains('active') && photoLoading) {
+                showPhotoMessage('Fotoğraf hazırlanıyor, bir an bekle… ✨');
+                return;
+            }
+            stopExtraGame();
+            clearCharacterReactions();
+            clearExtraConfetti();
+            playPopSound();
+            winModalEl.classList.remove('active');
+
+            const mode = selectedMode;
+            const level = extraLevels[mode];
+            const game = {
+                mode, level, moves: 0, matches: 0, elapsed: 0, runningSince: null,
+                finished: false, locked: false, opened: [], ready: false,
+                interval: null, mismatchTimer: null, winTimer: null, noProgress: 0
+            };
+            extra = game;
+            game.image = mode === 'sliding' ? selectedPicture()
+                : (savedPhotos.length ? savedPhotos[0].dataUrl : selectedPicture());
+
+            memoryBoard.innerHTML = '';
+            slidingBoard.innerHTML = '';
+            memoryBoard.hidden = mode !== 'memory';
+            slidingBoard.hidden = mode !== 'sliding';
+            document.getElementById('sliding-tools').hidden = mode !== 'sliding';
+            extraStage.classList.toggle('has-tools', mode === 'sliding');
+            document.getElementById('extra-title').textContent =
+                mode === 'memory' ? '🃏 Hafıza Kartları' : '🔢 Kaydırmalı Yapboz';
+            setupScreen.classList.remove('active');
+            gameScreen.classList.remove('active');
+            extraScreen.classList.add('active');
+            syncExtraSound();
+            syncSlideNumbers();
+
+            if (mode === 'memory') {
+                const pairs = level / 2;
+                const pictures = await fillMemoryPictures(memoryPictures(pairs), pairs);
+                if (extra !== game) return;
+                game.cards = shuffled(pictures.flatMap((picture, i) => [
+                    { ...picture, pair: i },
+                    { ...picture, pair: i }
+                ]));
+                game.image = pictures[0].image;
+                game.cardElements = game.cards.map((card, index) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'memory-card';
+                    btn.dataset.index = String(index);
+                    btn.dataset.pair = String(card.pair);
+                    btn.setAttribute('aria-label', 'Kapalı kart ' + (index + 1));
+                    btn.innerHTML = '<span class="memory-inner"><span class="memory-back">' +
+                        '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5l7.6 17.8L59 24l-15 13.1L48.8 57 32 46.8 15.2 57 20 37.1 5 24l19.4-1.2Z" fill="#fff" opacity=".94"/></svg>' +
+                        '</span><span class="memory-front"><span class="memory-check">✓</span></span></span>';
+                    const front = btn.querySelector('.memory-front');
+                    if (card.emoji) {
+                        const span = document.createElement('span');
+                        span.className = 'memory-emoji';
+                        span.textContent = card.emoji;
+                        front.prepend(span);
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = card.image;
+                        img.alt = '';
+                        img.draggable = false;
+                        front.prepend(img);
+                    }
+                    btn.addEventListener('click', () => flipMemoryCard(game, index));
+                    memoryBoard.appendChild(btn);
+                    return btn;
+                });
+            } else {
+                const shuffle = createSlidingShuffle(level);
+                game.tiles = shuffle.tiles;
+                game.shufflePath = shuffle.paths;
+                game.tileElements = {};
+                const preview = document.getElementById('sliding-preview');
+                preview.src = game.image;
+                for (let tile = 1; tile < level * level; tile++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'slide-tile';
+                    btn.dataset.tile = String(tile);
+                    btn.setAttribute('aria-label', 'Parça ' + tile);
+                    btn.style.backgroundImage = 'url("' + game.image + '")';
+                    const number = document.createElement('span');
+                    number.className = 'slide-number';
+                    number.textContent = String(tile);
+                    btn.appendChild(number);
+                    btn.addEventListener('click', () => moveSlidingTile(game, tile));
+                    slidingBoard.appendChild(btn);
+                    game.tileElements[tile] = btn;
+                }
+            }
+            game.ready = true;
+            updateExtraStats();
+            layoutExtraGame(true);
+            beginExtraTimer(game);
+        }
+
+        function layoutExtraGame(initial = false) {
+            if (!extra || !extra.ready || !extraScreen.classList.contains('active')) return;
+            const game = extra;
+            const stage = extraStage.getBoundingClientRect();
+            const landscape = window.matchMedia('(orientation: landscape) and (max-height: 620px)').matches;
+
+            if (game.mode === 'memory') {
+                const count = game.level;
+                const gap = window.innerWidth <= 420 || landscape ? 8 : 10;
+                memoryBoard.style.gap = gap + 'px';
+                let best = null;
+                for (let c = 2; c <= count; c++) {
+                    const r = Math.ceil(count / c);
+                    if ((r - 1) * c >= count) continue;
+                    const w = Math.min(190, (stage.width - gap * (c - 1) - 4) / c);
+                    const h = (stage.height - gap * (r - 1) - 4) / r;
+                    const cardW = Math.min(w, h / .9);
+                    const cardH = Math.min(h, cardW * 1.16);
+                    const fitW = Math.min(cardW, cardH);
+                    // Favor reasonably large cards; cards remain close to square.
+                    const size = Math.min(fitW, cardH);
+                    if (!best || size > best.size) best = { c, r, size };
+                }
+                const size = Math.max(20, Math.floor(best.size));
+                memoryBoard.style.setProperty('--cols', best.c);
+                memoryBoard.style.setProperty('--rows', best.r);
+                memoryBoard.style.width = (best.c * size + (best.c - 1) * gap) + 'px';
+                memoryBoard.style.height = (best.r * size + (best.r - 1) * gap) + 'px';
+                return;
+            }
+
+            const tools = document.getElementById('sliding-tools').getBoundingClientRect();
+            const availableW = stage.width - (landscape ? tools.width + 10 : 0) - 10;
+            const availableH = stage.height - (landscape ? 0 : tools.height + 10) - 10;
+            const size = Math.max(120, Math.floor(Math.min(availableW, availableH, 760)));
+            slidingBoard.style.width = size + 'px';
+            slidingBoard.style.height = size + 'px';
+            game.boardSize = size;
+
+            if (initial) {
+                slidingBoard.style.visibility = 'hidden';
+            }
+            const n = game.level;
+            const cell = size / n;
+            game.tiles.forEach((tile, index) => {
+                if (!tile) return;
+                const btn = game.tileElements[tile];
+                const source = tile - 1;
+                btn.style.width = cell + 'px';
+                btn.style.height = cell + 'px';
+                btn.style.backgroundSize = size + 'px ' + size + 'px';
+                btn.style.backgroundOrigin = 'border-box';
+                btn.style.backgroundPosition =
+                    (-(source % n) * cell) + 'px ' + (-Math.floor(source / n) * cell) + 'px';
+                btn.style.transform = 'translate(' + ((index % n) * cell) + 'px,' + (Math.floor(index / n) * cell) + 'px)';
+                btn.classList.toggle('in-place', tile === index + 1);
+                if (initial) btn.style.transition = 'none';
+            });
+            if (initial) {
+                void slidingBoard.offsetWidth;
+                Object.values(game.tileElements).forEach(btn => { btn.style.transition = ''; });
+                slidingBoard.style.visibility = '';
+            }
+        }
+
+        function flipMemoryCard(game, index) {
+            if (extra !== game || !game.ready || game.finished || game.locked) return;
+            const btn = game.cardElements[index];
+            if (btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+            btn.classList.add('flipped');
+            btn.setAttribute('aria-label', game.cards[index].name);
+            playPopSound();
+            game.opened.push(index);
+            if (game.opened.length < 2) return;
+
+            game.moves++;
+            const [a, b] = game.opened;
+            if (game.cards[a].pair === game.cards[b].pair) {
+                [a, b].forEach(i => {
+                    game.cardElements[i].classList.add('matched');
+                    game.cardElements[i].setAttribute('aria-label', game.cards[i].name + ', eşleşti');
+                });
+                game.matches++;
+                game.opened = [];
+                playSnapSound();
+                updateExtraStats();
+                if (game.matches === game.level / 2) finishExtraGame(game);
+                else showCharacterReaction('correct');
+            } else {
+                game.locked = true;
+                playWrongSound();
+                updateExtraStats();
+                showCharacterReaction('wrong');
+                game.mismatchTimer = setTimeout(() => {
+                    if (extra !== game) return;
+                    [a, b].forEach(i => {
+                        game.cardElements[i].classList.remove('flipped');
+                        game.cardElements[i].setAttribute('aria-label', 'Kapalı kart ' + (i + 1));
+                    });
+                    game.opened = [];
+                    game.locked = false;
+                }, 950);
+            }
+        }
+
+        function moveSlidingTile(game, tile) {
+            if (extra !== game || !game.ready || game.finished) return;
+            const index = game.tiles.indexOf(tile);
+            const empty = game.tiles.indexOf(0);
+            if (!slideNeighbors(empty, game.level).includes(index)) {
+                const btn = game.tileElements[tile];
+                btn.classList.remove('blocked');
+                void btn.offsetWidth;
+                btn.classList.add('blocked');
+                return;
+            }
+            game.tiles[empty] = tile;
+            game.tiles[index] = 0;
+            game.moves++;
+            const n = game.level;
+            const cell = game.boardSize / n;
+            const btn = game.tileElements[tile];
+            btn.style.transform = 'translate(' + ((empty % n) * cell) + 'px,' + (Math.floor(empty / n) * cell) + 'px)';
+            const correct = tile === empty + 1;
+            btn.classList.toggle('in-place', correct);
+            updateExtraStats();
+
+            if (isSlidingSolved(game.tiles)) {
+                playSnapSound();
+                finishExtraGame(game);
+            } else if (correct) {
+                game.noProgress = 0;
+                playSnapSound();
+                showCharacterReaction('correct');
+            } else {
+                playPopSound();
+                game.noProgress++;
+                if (game.noProgress >= 12) {
+                    game.noProgress = 0;
+                    showCharacterReaction('wrong');
+                }
+            }
+        }
+
+        function finishExtraGame(game) {
+            game.finished = true;
+            pauseExtraTimer(game);
+            clearInterval(game.interval);
+            const record = saveBestScore(game.mode, game.level, game.moves);
+            updateExtraStats();
+            celebrationPending = true;
+            characterLayer.innerHTML = '';
+            game.winTimer = setTimeout(() => {
+                if (extra !== game) return;
+                document.getElementById('win-message').textContent = game.mode === 'memory'
+                    ? 'Tüm Çiftleri Buldun! ⭐' : 'Kaydırarak Tamamladın! ⭐';
+                const result = document.getElementById('extra-win-result');
+                result.hidden = false;
+                result.textContent = game.moves + ' hamle · ' + formatExtraTime(extraSeconds(game)) +
+                    ' · ' + (record ? 'Yeni rekor! 🌟' : bestScoreText(game.mode, game.level));
+                if (game.image && !game.image.startsWith('emoji:')) winPreviewImgEl.src = game.image;
+                playWinMelody();
+                if (!reducedCharacterMotion()) launchConfetti();
+                winModalEl.classList.add('active');
+                showCharacterCelebration();
+            }, 550);
+        }
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (selectedMode === btn.dataset.mode) return;
+                selectedMode = btn.dataset.mode;
+                playPopSound();
+                renderModeSetup();
+            });
+        });
+        document.getElementById('setup-number-toggle').addEventListener('click', toggleSlideNumbers);
+        document.getElementById('game-number-toggle').addEventListener('click', toggleSlideNumbers);
+        document.getElementById('extra-back').addEventListener('click', () => {
+            playPopSound();
+            leaveExtraGame();
+        });
+        document.getElementById('extra-restart').addEventListener('click', startExtraGame);
+        document.getElementById('extra-sound').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            syncExtraSound();
+            if (soundEnabled) playPopSound();
+        });
+
+        // Return from the shared celebration screen to the same mode's setup.
+        document.getElementById('change-theme-btn').addEventListener('click', () => {
+            if (extra) {
+                stopExtraGame();
+                clearCharacterReactions();
+                clearExtraConfetti();
+                renderModeSetup();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) pauseExtraTimer(extra);
+            else resumeExtraTimer();
+        });
+        if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(() => layoutExtraGame(false)).observe(extraStage);
+        } else {
+            window.addEventListener('resize', () => layoutExtraGame(false));
+        }
+        syncSlideNumbers();
+
+        /* =========================================================
            6. PWA DESTEĞİ (Manifest, İkonlar, Service Worker, Yükle)
         ========================================================= */
         let deferredInstallPrompt = null;
         let currentManifestJson = '';
-        const SW_SCRIPT_TEXT = "const CACHE_PREFIX = 'renkli-yapboz-';\nconst CACHE_NAME = CACHE_PREFIX + 'v2-photos-characters-1';\nconst APP_FILES = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.webmanifest\",\n  \"./icons/icon-192.png\",\n  \"./icons/icon-512.png\",\n  \"./icons/icon-maskable-512.png\",\n  \"./icons/apple-touch-icon.png\",\n  \"./fonts/fredoka-latin-2.woff2\",\n  \"./fonts/fredoka-latin-ext-1.woff2\",\n  \"./fonts/fredoka.css\"\n];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    await cache.addAll(APP_FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));\n    await self.skipWaiting();\n  })());\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const keys = await caches.keys();\n    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  event.respondWith((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    if (request.mode === 'navigate') {\n      const page = await cache.match(new URL('./index.html', self.registration.scope).href);\n      if (page) return page;\n    }\n    const cached = await cache.match(request, { ignoreSearch: true });\n    if (cached) return cached;\n    const response = await fetch(request);\n    if (response.ok && response.type === 'basic') {\n      await cache.put(request, response.clone());\n    }\n    return response;\n  })());\n});\n";
+        const SW_SCRIPT_TEXT = "const CACHE_PREFIX = 'renkli-yapboz-';\nconst CACHE_NAME = CACHE_PREFIX + 'v3-game-modes-1';\nconst APP_FILES = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.webmanifest\",\n  \"./icons/icon-192.png\",\n  \"./icons/icon-512.png\",\n  \"./icons/icon-maskable-512.png\",\n  \"./icons/apple-touch-icon.png\",\n  \"./fonts/fredoka-latin-2.woff2\",\n  \"./fonts/fredoka-latin-ext-1.woff2\",\n  \"./fonts/fredoka.css\"\n];\n\nself.addEventListener('install', (event) => {\n  event.waitUntil((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    await cache.addAll(APP_FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));\n    await self.skipWaiting();\n  })());\n});\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const keys = await caches.keys();\n    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  const url = new URL(request.url);\n  if (url.origin !== self.location.origin) return;\n\n  event.respondWith((async () => {\n    const cache = await caches.open(CACHE_NAME);\n    if (request.mode === 'navigate') {\n      const page = await cache.match(new URL('./index.html', self.registration.scope).href);\n      if (page) return page;\n    }\n    const cached = await cache.match(request, { ignoreSearch: true });\n    if (cached) return cached;\n    const response = await fetch(request);\n    if (response.ok && response.type === 'basic') {\n      await cache.put(request, response.clone());\n    }\n    return response;\n  })());\n});\n";
 
         function createPwaIconDataUrl(size = 512) {
             const c = document.createElement('canvas');
